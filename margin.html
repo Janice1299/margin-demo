@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margin — your team's fifth seat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0E14;
+    --surface:#131826;
+    --surface-raised:#1A2133;
+    --border:#262D40;
+    --text:#ECEAE4;
+    --text-dim:#7C8499;
+    --text-faint:#4D5468;
+    --blue:#4C6FF5;
+    --violet:#8B5CF6;
+    --amber:#F2B705;
+    --coral:#F2624B;
+    --grad: linear-gradient(100deg, var(--blue), var(--violet) 55%, var(--amber));
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+  body{min-height:100vh; padding:28px 28px 60px;}
+  .wrap{max-width:1180px; margin:0 auto;}
+
+  /* ---------- Header ---------- */
+  header{display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:30px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:14px;}
+  .brand h1{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:600;
+    font-size:34px; letter-spacing:-0.01em;
+    background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .info-btn{
+    width:22px; height:22px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    color:var(--text-dim); font-size:13px; font-family:'JetBrains Mono',monospace; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:.15s;
+  }
+  .info-btn:hover{border-color:var(--amber); color:var(--amber);}
+  .tagline{font-size:13.5px; color:var(--text-dim); margin-top:2px; max-width:380px; line-height:1.45;}
+
+  .status-cluster{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .day-pill{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim);
+    border:1px solid var(--border); border-radius:20px; padding:6px 14px; white-space:nowrap;
+  }
+  .day-pill b{color:var(--text); font-weight:500;}
+  .status-pill{
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:6px 14px; border-radius:20px;
+    background:rgba(242,183,5,0.1); color:var(--amber); border:1px solid rgba(242,183,5,0.3); white-space:nowrap;
+  }
+
+  /* ---------- About panel ---------- */
+  .about{
+    display:none; background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:18px 22px; margin-bottom:26px; font-size:14px; line-height:1.7; color:var(--text-dim);
+    max-width:760px;
+  }
+  .about.open{display:block;}
+  .about strong{color:var(--text); font-weight:600;}
+  .about .label{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--amber); letter-spacing:.08em; text-transform:uppercase; display:block; margin-bottom:8px;}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid; grid-template-columns:1fr 320px; gap:24px; align-items:start;}
+  @media (max-width:880px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px;}
+  .panel h2{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--text-faint); margin-bottom:18px; display:flex; align-items:center; justify-content:space-between;
+  }
+
+  /* ---------- Timeline ---------- */
+  .entry{display:flex; gap:14px; padding:13px 0; border-bottom:1px solid var(--border);}
+  .entry:last-child{border-bottom:none;}
+  .entry .t{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint); padding-top:2px; flex-shrink:0; width:48px;}
+  .entry .avatar{
+    width:26px; height:26px; border-radius:50%; flex-shrink:0; font-size:11px; font-weight:600;
+    display:flex; align-items:center; justify-content:center; color:#0B0E14;
+  }
+  .entry .body{flex:1; min-width:0;}
+  .entry .who{font-size:13.5px; font-weight:600; margin-bottom:2px;}
+  .entry .who .src{font-family:'JetBrains Mono',monospace; font-weight:400; font-size:10.5px; color:var(--text-faint); margin-left:6px;}
+  .entry .msg{font-size:13.5px; color:var(--text-dim); line-height:1.5;}
+  .entry .msg code{font-family:'JetBrains Mono',monospace; font-size:12px; background:var(--surface-raised); padding:1px 5px; border-radius:4px; color:#C9CEDB;}
+
+  .av-alice{background:var(--blue);}
+  .av-bob{background:var(--violet);}
+  .av-carol{background:#5FD0C0;}
+
+  /* ---------- Spark (the signature element) ---------- */
+  .spark{
+    display:flex; gap:14px; padding:14px 0 14px 0; position:relative; animation:rise .5s ease both;
+  }
+  @keyframes rise{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .spark .t{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint); padding-top:3px; flex-shrink:0; width:48px;}
+  .spark .glyph{width:26px; flex-shrink:0; display:flex; justify-content:center; padding-top:2px;}
+  .spark .glyph svg{width:15px; height:15px;}
+  .spark .note{
+    flex:1; min-width:0; border-left:2px solid var(--amber); padding-left:14px; position:relative;
+  }
+  .spark.blocker .note{border-left-color:var(--coral);}
+  .spark.quiet .note{border-left-color:var(--text-faint);}
+  .spark .note .label{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--amber); margin-bottom:5px; display:block;
+  }
+  .spark.blocker .note .label{color:var(--coral);}
+  .spark.quiet .note .label{color:var(--text-dim);}
+  .spark .note p{
+    font-family:'Fraunces', serif; font-style:italic; font-weight:500; font-size:14.5px;
+    color:#F4F1E8; line-height:1.55;
+  }
+  .spark .note .ref{font-family:'Inter',sans-serif; font-style:normal; font-size:12px; color:var(--text-dim); margin-top:6px;}
+
+  /* ---------- Urgency badge + voice ---------- */
+  .note-foot{display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;}
+  .urgency-badge{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.05em; text-transform:uppercase;
+    padding:3px 9px; border-radius:20px; white-space:nowrap;
+  }
+  .urgency-badge.high{background:rgba(242,98,75,0.14); color:var(--coral); border:1px solid rgba(242,98,75,0.35); animation:pulseBadge 1.8s ease-in-out infinite;}
+  .urgency-badge.low{background:rgba(124,132,153,0.12); color:var(--text-dim); border:1px solid var(--border);}
+  @keyframes pulseBadge{0%,100%{opacity:1;} 50%{opacity:.55;}}
+
+  .voice-btn{
+    display:flex; align-items:center; gap:5px; background:none; border:1px solid var(--border); border-radius:20px;
+    padding:3px 10px 3px 8px; cursor:pointer; color:var(--text-dim); font-size:10.5px; font-family:'JetBrains Mono',monospace;
+    transition:.15s;
+  }
+  .voice-btn:hover{border-color:var(--amber); color:var(--amber);}
+  .voice-btn svg{width:11px; height:11px;}
+  .voice-btn.speaking{border-color:var(--amber); color:var(--amber);}
+
+  /* ---------- Quiet log ---------- */
+  .quiet-log{margin-top:6px; border-top:1px solid var(--border); padding-top:4px;}
+  .quiet-log-toggle{
+    width:100%; display:flex; align-items:center; justify-content:space-between; background:none; border:none;
+    cursor:pointer; padding:12px 0; color:var(--text-dim); font-family:'JetBrains Mono',monospace; font-size:11.5px;
+  }
+  .quiet-log-toggle .badge{
+    background:var(--surface-raised); color:var(--text-dim); border-radius:20px; padding:2px 9px; font-size:11px;
+  }
+  .quiet-log-body{display:none;}
+  .quiet-log-body.open{display:block;}
+  .quiet-log-body .spark{opacity:.85;}
+
+  /* ---------- Sidebar ---------- */
+  .stat-row{display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--border); font-size:13px;}
+  .stat-row:last-child{border-bottom:none;}
+  .stat-row .num{font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:500;}
+  .stat-row.amber .num{color:var(--amber);}
+  .stat-row.coral .num{color:var(--coral);}
+
+  .bars{margin-top:6px;}
+  .bar-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+  .bar-row .name{font-size:12px; color:var(--text-dim); width:48px; flex-shrink:0;}
+  .bar-track{flex:1; height:6px; background:var(--surface-raised); border-radius:4px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:4px;}
+
+  .sidebar-panel{margin-bottom:20px;}
+
+  textarea, input[type=password]{
+    width:100%; background:var(--surface-raised); border:1px solid var(--border); border-radius:8px;
+    color:var(--text); font-family:'JetBrains Mono',monospace; font-size:12px; padding:10px 12px;
+    outline:none;
+  }
+  input[type=password]:focus{border-color:var(--blue);}
+  .field-label{font-size:11.5px; color:var(--text-dim); margin-bottom:6px; display:block;}
+  .hint{font-size:11px; color:var(--text-faint); margin-top:7px; line-height:1.5;}
+
+  button.run{
+    width:100%; margin-top:12px; padding:12px; border-radius:8px; border:none; cursor:pointer;
+    background:var(--grad); color:#0B0E14; font-weight:600; font-size:13.5px; font-family:'Inter',sans-serif;
+    transition:opacity .15s;
+  }
+  button.run:hover{opacity:.88;}
+  button.run:disabled{opacity:.5; cursor:wait;}
+  button.run .live-dot{display:none;}
+
+  .toggle-settings{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); background:none; border:none;
+    cursor:pointer; text-decoration:underline; padding:0; margin-top:10px;
+  }
+  .settings-body{display:none; margin-top:10px;}
+  .settings-body.open{display:block;}
+
+  .typing{display:flex; gap:14px; padding:6px 0; align-items:center; color:var(--text-faint); font-size:12px; font-family:'JetBrains Mono',monospace;}
+  .typing .dots span{display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--amber); margin-right:3px; animation:blink 1.1s infinite;}
+  .typing .dots span:nth-child(2){animation-delay:.18s;}
+  .typing .dots span:nth-child(3){animation-delay:.36s;}
+  @keyframes blink{0%,80%,100%{opacity:.2;} 40%{opacity:1;}}
+
+  footer{text-align:center; color:var(--text-faint); font-size:11.5px; margin-top:34px; font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand">
+        <h1>Margin</h1>
+        <button class="info-btn" id="infoBtn" aria-label="About Margin">i</button>
+      </div>
+      <div class="tagline">The fifth seat at the table. It doesn't wait to be asked — it watches the seams between everyone else's work.</div>
+    </div>
+    <div class="status-cluster">
+      <div class="day-pill">Sprint <b>Day 3</b> / 7</div>
+      <div class="status-pill" id="statusPill">2 things need your attention</div>
+    </div>
+  </header>
+
+  <div class="about" id="aboutPanel">
+    <span class="label">Why this isn't just a chat summary</span>
+    A normal LLM — or a WhatsApp-style summary — can only read inside one chat box, and it only speaks when you ask.
+    <strong>Margin connects dots no single tool can see</strong> (a GitHub commit and a Slack complaint, hours apart),
+    <strong>decides whether it's worth interrupting anyone</strong> — most things just get logged quietly for the next
+    standup, only real overlaps and blockers break through — and when something is urgent enough, <strong>it actually
+    says so out loud</strong>, like a teammate would, instead of waiting for you to open an app and read a recap.
+  </div>
+
+  <div class="grid">
+
+    <!-- TIMELINE -->
+    <div class="panel">
+      <h2>Team activity — today<span style="color:var(--text-faint); font-weight:400;">live feed</span></h2>
+      <div id="timeline"></div>
+      <div class="typing" id="typingRow" style="display:none;">
+        <span style="width:48px;"></span><span style="width:26px;"></span>
+        <span class="dots"><span></span><span></span><span></span></span>&nbsp;Margin is reading the feed…
+      </div>
+      <div class="quiet-log">
+        <button class="quiet-log-toggle" id="quietToggle">
+          <span>🕓 Quiet log — held back, not worth interrupting anyone for</span>
+          <span class="badge" id="quietCount">0</span>
+        </button>
+        <div class="quiet-log-body" id="quietBody"></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div>
+      <div class="panel sidebar-panel">
+        <h2>Today's rhythm</h2>
+        <div class="stat-row amber"><span>Sparks raised</span><span class="num" id="statSparks">3</span></div>
+        <div class="stat-row"><span>Overlaps caught</span><span class="num">1</span></div>
+        <div class="stat-row coral"><span>Blockers traced</span><span class="num">1</span></div>
+        <div class="stat-row"><span>Silence flagged</span><span class="num">1</span></div>
+
+        <div class="bars">
+          <div class="bar-row"><span class="name">Alice</span><div class="bar-track"><div class="bar-fill" style="width:80%; background:var(--blue);"></div></div></div>
+          <div class="bar-row"><span class="name">Bob</span><div class="bar-track"><div class="bar-fill" style="width:55%; background:var(--violet);"></div></div></div>
+          <div class="bar-row"><span class="name">Carol</span><div class="bar-track"><div class="bar-fill" style="width:35%; background:#5FD0C0;"></div></div></div>
+        </div>
+      </div>
+
+      <div class="panel sidebar-panel">
+        <h2>Connect real activity</h2>
+        <label class="field-label" for="ghRepo">GitHub repo (public, no key needed)</label>
+        <input type="text" id="ghRepo" placeholder="owner/repo  e.g. vercel/next.js">
+        <button class="run" id="ghLoadBtn" style="margin-top:10px;">Pull real commits</button>
+        <div class="hint" id="ghStatus">Pulls your team's last 8 commits straight from GitHub's public API.</div>
+
+        <label class="field-label" for="manualMsgs" style="margin-top:16px;">Paste team chat (one message per line)</label>
+        <textarea id="manualMsgs" rows="3" placeholder="Bob: login flow looks broken after deploy
+Carol: anyone reviewed onboarding yet?"></textarea>
+        <button class="run" id="msgLoadBtn" style="margin-top:10px; background:var(--surface-raised); color:var(--text);">Add to feed</button>
+        <div class="hint">Slack's API needs a backend + OAuth to call from a browser, so for the demo, paste real messages here — Margin treats them exactly like live ones.</div>
+      </div>
+
+      <div class="panel sidebar-panel">
+        <h2>Run Margin now</h2>
+        <p class="hint" style="margin-top:0; margin-bottom:10px;">Scans the feed above for new overlaps, blockers, or silence — and writes a fresh note in the margin.</p>
+        <button class="run" id="runBtn">Scan team activity</button>
+        <button class="toggle-settings" id="settingsToggle">+ connect OpenAI key for live analysis</button>
+        <div class="settings-body" id="settingsBody">
+          <label class="field-label" for="apiKey">OpenAI API key (kept in memory only, never saved)</label>
+          <input type="password" id="apiKey" placeholder="sk-...">
+          <div class="hint">If left blank, Margin runs in demo mode using its built-in judgment instead of a live call.</div>
+          <label class="field-label" for="elKey" style="margin-top:14px;">ElevenLabs API key — gives Margin a real voice</label>
+          <input type="password" id="elKey" placeholder="el-...">
+          <label class="field-label" for="elVoice" style="margin-top:10px;">Voice ID (optional — defaults to a built-in voice)</label>
+          <input type="text" id="elVoice" placeholder="e.g. 21m00Tcm4TlvDq8ikWAM">
+          <div class="hint">No key? Margin still speaks urgent notes out loud using your browser's voice.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>MARGIN — built for TheFirst Spark Challenge, track B3</footer>
+</div>
+
+<script>
+const timelineEl = document.getElementById('timeline');
+const avatars = { Alice:'av-alice', Bob:'av-bob', Carol:'av-carol' };
+
+function renderEntry(e){
+  const div = document.createElement('div');
+  div.className = 'entry';
+  const avClass = avatars[e.who] || 'av-generic';
+  const avColor = avatars[e.who] ? '' : `style="background:#5A6378;"`;
+  div.innerHTML = `
+    <div class="t">${e.time}</div>
+    <div class="avatar ${avClass}" ${avColor}>${e.who[0].toUpperCase()}</div>
+    <div class="body">
+      <div class="who">${e.who}<span class="src">${e.src}</span></div>
+      <div class="msg">${e.msg}</div>
+    </div>`;
+  timelineEl.appendChild(div);
+}
+
+let voiceCounter = 0;
+
+function renderSpark(s, opts){
+  opts = opts || {};
+  const div = document.createElement('div');
+  div.className = 'spark' + (s.kind ? ' '+s.kind : '');
+  const glyph = s.kind === 'blocker'
+    ? `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L2 21h20L12 2z" stroke="var(--coral)" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5M12 17h.01" stroke="var(--coral)" stroke-width="2" stroke-linecap="round"/></svg>`
+    : s.kind === 'quiet'
+    ? `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--text-faint)" stroke-width="2"/><path d="M12 7v5l3 3" stroke="var(--text-faint)" stroke-width="2" stroke-linecap="round"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" fill="var(--amber)"/></svg>`;
+
+  const voiceId = 'voice-' + (voiceCounter++);
+  const isHigh = s.urgency === 'high';
+  const badge = isHigh
+    ? `<span class="urgency-badge high">interrupting now</span>`
+    : `<span class="urgency-badge low">logged quietly</span>`;
+  const voiceBtn = `
+    <button class="voice-btn" id="${voiceId}" data-text="${encodeURIComponent(s.text)}">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M16 8a5 5 0 010 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      hear it
+    </button>`;
+
+  div.innerHTML = `
+    <div class="t">${s.time}</div>
+    <div class="glyph">${glyph}</div>
+    <div class="note">
+      <span class="label">${s.label}</span>
+      <p>${s.text}</p>
+      <div class="ref">${s.ref}</div>
+      <div class="note-foot">${badge}${voiceBtn}</div>
+    </div>`;
+
+  if (isHigh){
+    timelineEl.appendChild(div);
+  } else {
+    document.getElementById('quietBody').appendChild(div);
+    const counter = document.getElementById('quietCount');
+    counter.textContent = (parseInt(counter.textContent)+1);
+  }
+
+  document.getElementById(voiceId).onclick = (e) => speakNote(decodeURIComponent(e.currentTarget.dataset.text), e.currentTarget);
+  if (isHigh && opts.autoSpeak){
+    speakNote(s.text, document.getElementById(voiceId));
+  }
+}
+
+const seed = [
+  {type:'entry', who:'Alice', src:'github', time:'09:14', msg:'commit — <code>fix(auth): handle expired token refresh</code>'},
+  {type:'entry', who:'Bob', src:'slack', time:'09:31', msg:'"Pushed the QA build — can someone run through the login flow?"'},
+  {type:'spark', kind:'overlap', urgency:'high', time:'09:40', label:'Margin noticed', text:'Alice just touched token refresh in auth, and Bob is asking for QA on login right now. Worth syncing before testing starts.', ref:'Linked: Alice 09:14 + Bob 09:31'},
+  {type:'entry', who:'Carol', src:'figma', time:'10:05', msg:'Updated the onboarding screens — link shared in #design'},
+  {type:'entry', who:'Bob', src:'slack', time:'10:42', msg:'"Login flow looks broken after the latest deploy"'},
+  {type:'spark', kind:'blocker', urgency:'high', time:'10:43', label:'Margin traced a blocker', text:'@Alice — this looks like it traces back to your 09:14 commit, not the QA setup Bob mentioned. Flagging now, before it sits another day.', ref:'Linked: Bob 10:42 → Alice 09:14'},
+  {type:'entry', who:'Alice', src:'github', time:'11:15', msg:'commit — <code>fix(auth): correct refresh race condition</code>'},
+  {type:'entry', who:'Bob', src:'slack', time:'11:20', msg:'"confirmed fixed, thanks!"'},
+  {type:'entry', who:'Carol', src:'slack', time:'13:02', msg:'"Anyone had a chance to look at the onboarding flow? Need feedback before EOD"'},
+  {type:'spark', kind:'quiet', urgency:'low', time:'17:05', label:'Margin noticed the silence', text:'No one has replied to Carol in 4 hours. Not urgent enough to interrupt anyone right now — saving it for the next standup instead.', ref:'Linked: Carol 13:02 — 0 replies'},
+];
+
+seed.forEach(item => item.type === 'entry' ? renderEntry(item) : renderSpark(item));
+
+// feedLog is the live source of truth for "what has actually happened" —
+// GitHub commits and pasted messages get pushed in here, same shape as seed entries.
+let feedLog = seed.filter(i => i.type === 'entry').map(i => ({...i}));
+
+// ---- Info toggle ----
+document.getElementById('infoBtn').onclick = () => {
+  document.getElementById('aboutPanel').classList.toggle('open');
+};
+document.getElementById('settingsToggle').onclick = (e) => {
+  document.getElementById('settingsBody').classList.toggle('open');
+  e.target.textContent = document.getElementById('settingsBody').classList.contains('open')
+    ? '– hide settings' : '+ connect OpenAI key for live analysis';
+};
+document.getElementById('quietToggle').onclick = () => {
+  document.getElementById('quietBody').classList.toggle('open');
+};
+
+// ---- Connect real activity: GitHub ----
+document.getElementById('ghLoadBtn').onclick = async () => {
+  const statusEl = document.getElementById('ghStatus');
+  const repo = document.getElementById('ghRepo').value.trim();
+  if (!repo.includes('/')) { statusEl.textContent = 'Format: owner/repo, e.g. vercel/next.js'; return; }
+  statusEl.textContent = 'Pulling commits…';
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/commits?per_page=8`);
+    if (!res.ok) throw new Error('GitHub API error: ' + res.status);
+    const commits = await res.json();
+    commits.reverse().forEach(c => {
+      const name = (c.commit.author && c.commit.author.name) ? c.commit.author.name.split(' ')[0] : 'unknown';
+      const time = new Date(c.commit.author.date).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      const msg = c.commit.message.split('\n')[0];
+      const entry = { type:'entry', who:name, src:'github', time, msg:`commit — <code>${escapeHtml(msg)}</code>` };
+      feedLog.push(entry);
+      renderEntry(entry);
+    });
+    statusEl.textContent = `Loaded ${commits.length} real commits from ${repo}. Hit "Scan team activity" to analyze them.`;
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = 'Could not load that repo — check it is public and spelled correctly.';
+  }
+};
+
+// ---- Connect real activity: pasted messages ----
+document.getElementById('msgLoadBtn').onclick = () => {
+  const box = document.getElementById('manualMsgs');
+  const lines = box.value.split('\n').map(l => l.trim()).filter(Boolean);
+  lines.forEach(line => {
+    const [who, ...rest] = line.split(':');
+    const msg = rest.join(':').trim() || line;
+    const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    const entry = { type:'entry', who: (who || 'Teammate').trim(), src:'pasted', time, msg:`"${escapeHtml(msg)}"` };
+    feedLog.push(entry);
+    renderEntry(entry);
+  });
+  box.value = '';
+};
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ---- Run Margin ----
+const runBtn = document.getElementById('runBtn');
+const typingRow = document.getElementById('typingRow');
+const statusPill = document.getElementById('statusPill');
+const statSparks = document.getElementById('statSparks');
+
+function currentFeedAsText(){
+  return feedLog
+    .map(i => `[${i.time}] ${i.who} (${i.src}): ${i.msg.replace(/<[^>]+>/g,'')}`)
+    .join('\n');
+}
+
+async function runMargin(){
+  runBtn.disabled = true;
+  typingRow.style.display = 'flex';
+  const key = document.getElementById('apiKey').value.trim();
+
+  let result;
+  if (key) {
+    try {
+      result = await callOpenAI(key, currentFeedAsText());
+    } catch (err) {
+      console.error(err);
+      result = fallbackSpark();
+    }
+  } else {
+    await new Promise(r => setTimeout(r, 1400));
+    result = fallbackSpark();
+  }
+
+  typingRow.style.display = 'none';
+  renderSpark(result, {autoSpeak:true});
+  statSparks.textContent = (parseInt(statSparks.textContent)+1);
+  statusPill.textContent = result.urgency === 'high'
+    ? 'Margin is interrupting — 1 thing needs eyes now'
+    : '1 new note logged quietly for next standup';
+  runBtn.disabled = false;
+}
+
+function fallbackSpark(){
+  return {
+    kind:'overlap', urgency:'high', time:'now', label:'Margin noticed',
+    text:'Carol shared new onboarding screens this morning, but nobody on the build side has acknowledged seeing them yet. Might be worth a quick nod so she is not designing in the dark.',
+    ref:'Demo mode — connect an OpenAI key above for live analysis of your real feed'
+  };
+}
+
+// Real call — wire this to your OpenAI Org-ID credits for the live demo.
+async function callOpenAI(key, feedText){
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+    body: JSON.stringify({
+      model:'gpt-4o-mini',
+      messages:[
+        { role:'system', content:'You are Margin, an AI teammate for a small team. You are given a raw activity feed (commits, chat messages). Find ONE thing a sharp human teammate would proactively flag right now: an overlap between two people\'s work, a blocker that traces to a specific earlier change, or a message that has gone unanswered too long. Then decide, like a thoughtful colleague would, whether this is worth interrupting the team for right now (urgency:"high") or whether it can just be logged quietly for the next standup (urgency:"low") — most silence/unanswered-message cases should be "low" unless it is clearly blocking work. Respond ONLY as compact JSON: {"kind":"overlap|blocker|quiet","urgency":"high|low","label":"short label","text":"one or two sentence note, written like a colleague speaking up, may @mention a name","ref":"short reference to which lines this is based on"}' },
+        { role:'user', content: feedText }
+      ],
+      max_tokens: 220
+    })
+  });
+  const data = await res.json();
+  const raw = data.choices[0].message.content.trim().replace(/```json|```/g,'');
+  const parsed = JSON.parse(raw);
+  parsed.time = 'now';
+  return parsed;
+}
+
+// ---- Voice: gives the high-urgency notes an actual voice ----
+async function speakNote(text, btnEl){
+  if (btnEl) btnEl.classList.add('speaking');
+  const elKey = document.getElementById('elKey').value.trim();
+  const elVoice = document.getElementById('elVoice').value.trim() || '21m00Tcm4TlvDq8ikWAM';
+  try {
+    if (elKey){
+      const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+elVoice, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'xi-api-key': elKey },
+        body: JSON.stringify({ text, model_id:'eleven_turbo_v2_5', voice_settings:{ stability:0.4, similarity_boost:0.8 } })
+      });
+      if (!res.ok) throw new Error('ElevenLabs request failed');
+      const blob = await res.blob();
+      const audio = new Audio(URL.createObjectURL(blob));
+      audio.onended = () => btnEl && btnEl.classList.remove('speaking');
+      audio.play();
+      return;
+    }
+  } catch(err){
+    console.error('ElevenLabs failed, falling back to browser voice', err);
+  }
+  // Fallback: browser's built-in speech synthesis — works with zero setup, zero keys.
+  if ('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 1.02;
+    utter.onend = () => btnEl && btnEl.classList.remove('speaking');
+    speechSynthesis.speak(utter);
+  } else if (btnEl){
+    btnEl.classList.remove('speaking');
+  }
+}
+
+runBtn.onclick = runMargin;
+</script>
+</body>
+</html>
