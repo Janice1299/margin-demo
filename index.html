@@ -135,6 +135,21 @@
   .voice-btn svg{width:11px; height:11px;}
   .voice-btn.speaking{border-color:var(--amber); color:var(--amber);}
 
+  .draft-area{display:none; margin-top:10px; background:var(--surface-raised); border:1px solid var(--border); border-radius:8px; padding:10px 12px;}
+  .draft-area.open{display:block;}
+  .draft-area textarea{
+    width:100%; background:none; border:none; color:var(--text); font-family:'Inter',sans-serif; font-size:13px;
+    line-height:1.5; resize:vertical; min-height:60px; outline:none;
+  }
+  .draft-foot{display:flex; justify-content:space-between; align-items:center; margin-top:6px;}
+  .draft-foot .draft-label{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em;}
+  .copy-btn{
+    background:none; border:1px solid var(--border); border-radius:14px; padding:3px 11px; font-size:11px;
+    color:var(--text-dim); cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .copy-btn:hover{border-color:var(--blue); color:var(--blue);}
+  .copy-btn.copied{border-color:#5FD0C0; color:#5FD0C0;}
+
   /* ---------- Quiet log ---------- */
   .quiet-log{margin-top:6px; border-top:1px solid var(--border); padding-top:4px;}
   .quiet-log-toggle{
@@ -327,6 +342,7 @@ function renderSpark(s, opts){
     : `<svg viewBox="0 0 24 24" fill="none"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" fill="var(--amber)"/></svg>`;
 
   const voiceId = 'voice-' + (voiceCounter++);
+  const draftId = 'draft-' + (voiceCounter);
   const isHigh = s.urgency === 'high';
   const badge = isHigh
     ? `<span class="urgency-badge high">interrupting now</span>`
@@ -336,6 +352,11 @@ function renderSpark(s, opts){
       <svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M16 8a5 5 0 010 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       hear it
     </button>`;
+  const draftBtn = isHigh ? `
+    <button class="voice-btn" id="${draftId}-btn" data-text="${encodeURIComponent(s.text)}">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 17.25V20h2.75L20.4 6.34a1 1 0 000-1.42L18.08 2.6a1 1 0 00-1.42 0L4 16.25z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      draft a reply
+    </button>` : '';
 
   div.innerHTML = `
     <div class="t">${s.time}</div>
@@ -344,7 +365,14 @@ function renderSpark(s, opts){
       <span class="label">${s.label}</span>
       <p>${s.text}</p>
       <div class="ref">${s.ref}</div>
-      <div class="note-foot">${badge}${voiceBtn}</div>
+      <div class="note-foot">${badge}${voiceBtn}${draftBtn}</div>
+      ${isHigh ? `<div class="draft-area" id="${draftId}">
+        <textarea id="${draftId}-text" rows="3"></textarea>
+        <div class="draft-foot">
+          <span class="draft-label">Margin's drafted reply — edit before sending</span>
+          <button class="copy-btn" id="${draftId}-copy">Copy</button>
+        </div>
+      </div>` : ''}
     </div>`;
 
   if (isHigh){
@@ -356,6 +384,9 @@ function renderSpark(s, opts){
   }
 
   document.getElementById(voiceId).onclick = (e) => speakNote(decodeURIComponent(e.currentTarget.dataset.text), e.currentTarget);
+  if (isHigh){
+    document.getElementById(draftId+'-btn').onclick = (e) => draftReply(s, draftId, e.currentTarget);
+  }
   if (isHigh && opts.autoSpeak){
     speakNote(s.text, document.getElementById(voiceId));
   }
@@ -536,6 +567,61 @@ async function speakNote(text, btnEl){
   } else if (btnEl){
     btnEl.classList.remove('speaking');
   }
+}
+
+// ---- Draft a reply: this is the part that actually performs work, not just commentary ----
+async function draftReply(spark, draftId, btnEl){
+  const area = document.getElementById(draftId);
+  const textEl = document.getElementById(draftId+'-text');
+  const copyBtn = document.getElementById(draftId+'-copy');
+  area.classList.add('open');
+  textEl.value = 'Margin is drafting…';
+  btnEl.classList.add('speaking');
+
+  const key = document.getElementById('apiKey').value.trim();
+  let draft;
+  try {
+    if (key){
+      draft = await draftWithOpenAI(key, spark.text);
+    } else {
+      await new Promise(r => setTimeout(r, 700));
+      draft = fallbackDraft(spark.text);
+    }
+  } catch(err){
+    console.error(err);
+    draft = fallbackDraft(spark.text);
+  }
+  textEl.value = draft;
+  btnEl.classList.remove('speaking');
+
+  copyBtn.onclick = () => {
+    navigator.clipboard.writeText(textEl.value).then(() => {
+      copyBtn.textContent = 'Copied';
+      copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 1500);
+    });
+  };
+}
+
+function fallbackDraft(noteText){
+  return "Hey — quick heads up before this goes further: " + noteText + " Want to hop on a 5 min call, or should I just go ahead and adjust on my end?";
+}
+
+async function draftWithOpenAI(key, noteText){
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+    body: JSON.stringify({
+      model:'gpt-4o-mini',
+      messages:[
+        { role:'system', content:'You are Margin, an AI teammate. Given a short note describing an overlap or blocker you just caught, write a short, casual, ready-to-send chat message (2-4 sentences) that a teammate could copy and send as-is to resolve it. Plain text only, no markdown, no quotes around it.' },
+        { role:'user', content: noteText }
+      ],
+      max_tokens: 120
+    })
+  });
+  const data = await res.json();
+  return data.choices[0].message.content.trim();
 }
 
 runBtn.onclick = runMargin;
